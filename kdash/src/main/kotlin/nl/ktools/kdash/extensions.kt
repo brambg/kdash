@@ -1,4 +1,4 @@
-package org.example
+package nl.ktools.kdash
 
 import java.time.Duration
 import java.time.OffsetDateTime

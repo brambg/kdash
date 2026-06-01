@@ -65,6 +65,6 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "org.example.KDashKt"
+    mainClass = "nl.ktools.kdash.KDashKt"
     applicationName = "kdash"
 }

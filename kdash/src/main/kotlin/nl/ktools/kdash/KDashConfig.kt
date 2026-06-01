@@ -1,4 +1,4 @@
-package org.example
+package nl.ktools.kdash
 
 import java.io.File
 import com.fasterxml.jackson.databind.ObjectMapper
