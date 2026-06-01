@@ -4,6 +4,7 @@
 package nl.ktools.kdash
 
 import java.io.FileReader
+import kotlin.math.max
 import io.kubernetes.client.openapi.ApiClient
 import io.kubernetes.client.openapi.apis.CoreV1Api
 import io.kubernetes.client.openapi.models.V1Pod
@@ -24,7 +25,8 @@ class KDash {
     }
 
     fun printPodsTable(pods: List<V1Pod>) {
-        val fmt = "%-50s %-8s %-20s %-10s %-10s"
+        val maxNameSize = max(50, 1 + (pods.maxOfOrNull { it.name().length } ?: 0))
+        val fmt = "%-${maxNameSize}s %-8s %-20s %-10s %-10s"
         println(fmt.format("NAME", "READY", "STATUS", "RESTARTS", "AGE"))
         pods.forEach { pod ->
             val status = pod.podStatus()
@@ -37,7 +39,7 @@ class KDash {
             }
             println(
                 color + fmt.format(
-                    pod.metadata?.name ?: "<unknown>",
+                    pod.name(),
                     pod.readyContainers(),
                     status,
                     pod.restartCount(),

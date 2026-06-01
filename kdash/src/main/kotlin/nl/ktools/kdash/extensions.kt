@@ -14,6 +14,8 @@ object AnsiColor {
 
 val ERROR_STATUSES = setOf("Error", "CrashLoopBackOff", "OOMKilled")
 
+fun V1Pod.name(): String = this.metadata?.name ?: "<unknown>"
+
 fun V1Pod.readyContainers(): String {
     val total = spec?.containers?.size ?: 0
     val ready = status?.containerStatuses?.count { it.ready } ?: 0
