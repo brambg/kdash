@@ -27,6 +27,10 @@ clean:
 	./gradlew clean
 	rm -rf build
 
+.PHONY: run
+run:
+	./gradlew run
+
 .PHONY: install
 install: ~/bin/kdash ~/.libs/kdash.jar
 
@@ -37,4 +41,5 @@ help:
 	@echo -e "Please use \`$(YELLOW)make <target>$(RESET)', where $(YELLOW)<target>$(RESET) is one of:"
 	@echo -e "  $(BLUE)test$(RESET)          - to test the project"
 	@echo -e "  $(BLUE)clean$(RESET)         - to remove generated work files"
+	@echo -e "  $(BLUE)run$(RESET)           - to run the $(TAG) app"
 	@echo -e "  $(BLUE)install$(RESET)       - to install $(TAG) in ~/bin/"
