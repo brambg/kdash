@@ -31,9 +31,8 @@ class KDash {
         pods.forEach { pod ->
             val status = pod.podStatus()
             val color = when (status) {
-                "Running" -> AnsiColor.GREEN
-                "Succeeded" -> AnsiColor.GREEN
-                "PodInitializing" -> AnsiColor.YELLOW
+                in READY_STATUSES -> AnsiColor.GREEN
+                in INIT_STATUSES -> AnsiColor.YELLOW
                 in ERROR_STATUSES -> AnsiColor.RED
                 else -> ""
             }
@@ -52,17 +51,74 @@ class KDash {
 
 val configPath = System.getProperty("user.home") + "/.kdash/config.yml"
 
+data class Status(
+    val ready: Int,
+    val init: Int,
+    val error: Int
+)
+
 fun main() {
     val kdConfig = loadKDashConfig(configPath)
     val kDash = KDash()
+    val contextSummary = mutableMapOf<String, Status>()
+    val namespaceSummary = mutableMapOf<String, Status>()
     kdConfig.contexts.forEach { context ->
+        var contextInit = 0
+        var contextReady = 0
+        var contextError = 0
+        var contextUnknown = 0
         context.namespaces.sorted().forEach { namespace ->
             println("""${AnsiColor.BLUE}# Context: ${context.name} (${context.id}) Namespace: $namespace${AnsiColor.RESET}""")
             println()
             val pods = kDash.getPodsForContext(context.id, namespace)
+            var init = 0
+            var ready = 0
+            var error = 0
+            var unknown = 0
+            pods.forEach { pod ->
+                when (pod.podStatus()) {
+                    in INIT_STATUSES -> {
+                        init++
+                        contextInit++
+                    }
+
+                    in READY_STATUSES -> {
+                        ready++
+                        contextReady++
+                    }
+
+                    in ERROR_STATUSES -> {
+                        error++
+                        contextError++
+                    }
+
+                    else -> {
+                        unknown++
+                        contextUnknown++
+                    }
+                }
+            }
+            namespaceSummary[context.name + ":" + namespace] = Status(ready, init, error)
             kDash.printPodsTable(pods)
             println()
         }
+        contextSummary[context.name] = Status(contextReady, contextInit, contextError)
+    }
+    println("# Summary:")
+    println()
+    kdConfig.contexts.forEach { context ->
+        val summary = contextSummary[context.name]!!
+        val label = context.name
+        println(summaryLine(label, summary))
+        context.namespaces.sorted().forEach { namespace ->
+            val key = context.name + ":" + namespace
+            val summary = namespaceSummary[key]!!
+            println("  " + summaryLine(namespace, summary))
+        }
+        println()
     }
 }
+
+private fun summaryLine(label: String, summary: Status): String =
+    "${AnsiColor.BLUE}${label}${AnsiColor.RESET}:\tinit: ${AnsiColor.YELLOW}${summary.init}${AnsiColor.RESET}\tready: ${AnsiColor.GREEN}${summary.ready}${AnsiColor.RESET}\terror: ${AnsiColor.RED}${summary.error}${AnsiColor.RESET}"
 

@@ -12,6 +12,8 @@ object AnsiColor {
     const val RESET = "\u001B[0m"
 }
 
+val INIT_STATUSES = setOf("PodInitializing")
+val READY_STATUSES = setOf("Running", "Succeeded")
 val ERROR_STATUSES = setOf("Error", "CrashLoopBackOff", "OOMKilled")
 
 fun V1Pod.name(): String = this.metadata?.name ?: "<unknown>"
