@@ -31,7 +31,7 @@ class KDash {
         pods.forEach { pod ->
             val status = pod.podStatus()
             val color = when (status) {
-                in READY_STATUSES -> AnsiColor.GREEN
+                in OK_STATUSES -> AnsiColor.GREEN
                 in INIT_STATUSES -> AnsiColor.YELLOW
                 in ERROR_STATUSES -> AnsiColor.RED
                 else -> ""
@@ -82,7 +82,7 @@ fun main() {
                         contextInit++
                     }
 
-                    in READY_STATUSES -> {
+                    in OK_STATUSES -> {
                         ready++
                         contextReady++
                     }
@@ -110,12 +110,12 @@ fun main() {
         val summary = contextSummary[context.name]!!
         val label = context.name
         println(summaryLine(label, summary))
-        context.namespaces.sorted().forEach { namespace ->
-            val key = context.name + ":" + namespace
-            val summary = namespaceSummary[key]!!
-            println("  " + summaryLine(namespace, summary))
-        }
-        println()
+//        context.namespaces.sorted().forEach { namespace ->
+//            val key = context.name + ":" + namespace
+//            val summary = namespaceSummary[key]!!
+//            println("  " + summaryLine(namespace, summary))
+//        }
+//        println()
     }
 }
 
