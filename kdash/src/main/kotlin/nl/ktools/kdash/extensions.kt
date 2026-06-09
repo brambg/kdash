@@ -12,9 +12,25 @@ object AnsiColor {
     const val RESET = "\u001B[0m"
 }
 
-val INIT_STATUSES = setOf("PodInitializing", "ContainerCreating")
-val OK_STATUSES = setOf("Running", "Succeeded")
-val ERROR_STATUSES = setOf("Error", "CrashLoopBackOff", "OOMKilled", "RunContainerError")
+val INIT_STATUSES = setOf(
+    "ContainerCreating",
+    "Pending",
+    "PodInitializing",
+)
+val OK_STATUSES = setOf(
+    "Running",
+    "Succeeded",
+)
+val ERROR_STATUSES = setOf(
+    "CrashLoopBackOff",
+    "CreateContainerConfigError",
+    "ErrImagePull",
+    "Error",
+    "ImagePullBackOff",
+    "OOMKilled",
+    "RunContainerError",
+    "Terminating",
+)
 
 fun V1Pod.name(): String = this.metadata?.name ?: "<unknown>"
 
